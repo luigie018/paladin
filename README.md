@@ -1,4 +1,4 @@
-# Paladin
+# Paladin (PLD)
 
 **Identity & Access Management Service**
 
