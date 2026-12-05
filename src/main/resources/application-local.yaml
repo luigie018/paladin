@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:pld_db}?currentSchema=pld
+    username: ${DB_USERNAME:pld_user}
+    password: ${PLD_DB_PASSWORD:pld_user}
+    driver-class-name: org.postgresql.Driver
+
+    hikari:
+      pool-name: PaladinHikariPool
+      minimum-idle: 2
+      maximum-pool-size: 10
+
+  jpa:
+    show-sql: true
+
+    properties:
+      hibernate:
+        format_sql: true
+
+  logging:
+    level:
+      com.xyz.paladin: DEBUG

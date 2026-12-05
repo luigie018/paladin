@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: paladin
+
+  profiles:
+    default: local
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: pld
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    default-schema: pld
+    schemas:
+      - pld
+    locations: classpath:db/migration
+
+server:
+  port: 8081
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
