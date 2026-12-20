@@ -6,7 +6,7 @@
 
 Paladin is the identity and access management (IAM) microservice of a gaming-focused social platform. It owns private account identities, credentials, account lifecycle rules, and platform-level roles. It will become the central OAuth 2.0 Authorization Server and OpenID Connect (OIDC) identity provider for the web application, future mobile app, and platform microservices.
 
-> **Development checkpoint — December 20, 2026:** Account registration, single-use email verification, verification resend, database-backed role mapping and session-based login have been implemented and manually exercised. OAuth 2.0/OIDC token issuance is in development and is not yet available. This service is not production-ready.
+> **Development checkpoint — December 20, 2026:** Account registration, single-use email verification, verification resend, database-backed role mapping and session-based login have been implemented and manually exercised. The OAuth 2.0 server configuration and local RSA signing keystore now allow the application to start. End-to-end token issuance and OIDC remain unverified/in development. This service is not production-ready.
 
 ## Table of contents
 
@@ -239,7 +239,42 @@ paladin:
 
 SMTP authentication and TLS are disabled only for the local Mailpit setup. Configure secured SMTP separately for deployment.
 
-### 3. Run Paladin
+### 3. Configure the local signing keystore
+
+Create a persistent RSA key pair once per local development machine (skip if the keystore already exists):
+
+```bash
+mkdir -p ~/.paladin
+chmod 700 ~/.paladin
+keytool -genkeypair -alias paladin-signing \
+  -keyalg RSA -keysize 3072 -sigalg SHA256withRSA \
+  -storetype PKCS12 -keystore ~/.paladin/paladin-signing.p12 \
+  -validity 3650 -dname "CN=Paladin Local Signing"
+chmod 600 ~/.paladin/paladin-signing.p12
+```
+
+Choose a strong password when prompted. Keep the keystore outside the repository. Merge the following settings into the existing local configuration:
+
+```yaml
+paladin:
+  authorization:
+    issuer: http://localhost:8081
+    signing-key:
+      location: file:${user.home}/.paladin/paladin-signing.p12
+      alias: paladin-signing
+      password: ${PLD_SIGNING_KEY_PASSWORD}
+```
+
+**Required whenever a new terminal session is opened (macOS/Zsh):**
+
+```zsh
+read -rs 'PLD_SIGNING_KEY_PASSWORD?Enter keystore password: '
+export PLD_SIGNING_KEY_PASSWORD
+```
+
+Enter the existing keystore password; input is hidden. Run Maven from that same terminal. The exported variable is inherited by child processes, but does not persist across terminal sessions. The keystore file itself persists; do not regenerate it merely because a terminal was closed. A missing variable causes a `PlaceholderResolutionException` at startup. Never commit the password or private key.
+
+### 4. Run Paladin
 
 ```bash
 ./mvnw clean compile
@@ -264,6 +299,14 @@ curl -i http://localhost:8081/actuator/health
 ```
 
 Expected health status: `UP`.
+
+Check the public signing-key endpoint:
+
+```bash
+curl -i http://localhost:8081/oauth2/jwks
+```
+
+Expected: HTTP 200 and an RSA public JWK, with no private-key parameters. Successful application startup has been reported; the endpoint and full authorization code flow still require verification.
 
 ## Database design
 
@@ -516,9 +559,10 @@ Manual testing and successful compilation do not establish full integration cove
 | Transaction-aware email delivery | Implemented; best-effort local delivery |
 | UserDetailsService and authority mapping | Implemented |
 | Session-based login and current-account endpoint | Implemented; manually exercised |
-| Registered OAuth client design | In progress |
-| Separate Authorization Server filter chain and issuer settings | Next |
-| JWK signing keys; OAuth 2.0/OIDC access and ID tokens | Planned |
+| Registered OAuth client design | Configured locally; flow unverified |
+| Separate Authorization Server filter chain and issuer settings | Implemented; local startup confirmed |
+| Local persistent RSA signing key and JWK source | Implemented; local startup confirmed |
+| OIDC and OAuth 2.0 access/ID token issuance | In progress; flow unverified |
 | Authorization Code with PKCE and stable subject claim | Planned |
 | React registration, verification and login integration | Planned |
 | Protected downstream resource server integration | Planned |

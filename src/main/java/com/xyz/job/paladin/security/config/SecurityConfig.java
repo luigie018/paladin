@@ -3,6 +3,7 @@ package com.xyz.job.paladin.security.config;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -20,6 +21,7 @@ public class SecurityConfig {
     private static final String CURRENT_ACCOUNT_ENDPOINT = "/api/v1/accounts/me";
 
     @Bean
+    @Order(2)
     public SecurityFilterChain securityFilterChain(HttpSecurity http) {
 
         PathPatternRequestMatcher registrationMatcher = PathPatternRequestMatcher.withDefaults()

@@ -33,3 +33,10 @@ spring:
 paladin:
   mail:
     from: no-reply@paladin.com
+
+  authorization:
+    issuer: http://localhost:8081
+    signing-key:
+      location: file:${user.home}/.paladin/paladin-signing.p12
+      alias: paladin-signing
+      password: ${PLD_SIGNING_KEY_PASSWORD}
