@@ -28,6 +28,7 @@ public class Account {
     private String email;
 
     @Getter(AccessLevel.NONE)
+    @ToString.Exclude
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
@@ -88,6 +89,10 @@ public class Account {
         if (status == AccountStatus.ACTIVE) {
             this.status = AccountStatus.DEACTIVATED;
         }
+    }
+
+    public String passwordHashForAuthentication() {
+        return this.passwordHash;
     }
 
     public void changePassword(String passwordHash) {
