@@ -29,3 +29,7 @@ spring:
   logging:
     level:
       com.xyz.paladin: DEBUG
+
+paladin:
+  mail:
+    from: no-reply@paladin.com
