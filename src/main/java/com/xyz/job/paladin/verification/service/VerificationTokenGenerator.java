@@ -14,8 +14,7 @@ public class VerificationTokenGenerator {
 
     private static final int TOKEN_LENGTH_BYTES = 32;
 
-    private final SecureRandom secureRandom =
-            new SecureRandom();
+    private final SecureRandom secureRandom = new SecureRandom();
 
     public String generate() {
         byte[] randomBytes = new byte[TOKEN_LENGTH_BYTES];
@@ -23,11 +22,12 @@ public class VerificationTokenGenerator {
         secureRandom.nextBytes(randomBytes);
 
         return Base64.getUrlEncoder()
-                .withoutPadding()
-                .encodeToString(randomBytes);
+                     .withoutPadding()
+                     .encodeToString(randomBytes);
     }
 
     public String hash(String token) {
+
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
 

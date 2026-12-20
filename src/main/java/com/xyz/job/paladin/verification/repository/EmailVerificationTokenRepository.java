@@ -8,12 +8,7 @@ import java.util.UUID;
 
 public interface EmailVerificationTokenRepository extends JpaRepository<EmailVerificationToken, UUID> {
 
-    Optional<EmailVerificationToken> findByTokenHash(
-            String tokenHash
-    );
+    Optional<EmailVerificationToken> findByTokenHash(String tokenHash);
 
-    Optional<EmailVerificationToken>
-    findByAccount_IdAndConsumedAtIsNullAndRevokedAtIsNull(
-            UUID accountId
-    );
+    Optional<EmailVerificationToken> findByAccount_IdAndConsumedAtIsNullAndRevokedAtIsNull(UUID accountId);
 }

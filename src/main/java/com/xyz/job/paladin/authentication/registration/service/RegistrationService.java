@@ -11,6 +11,7 @@ import com.xyz.job.paladin.authorization.enums.RoleType;
 import com.xyz.job.paladin.authorization.repository.AccountRoleRepository;
 import com.xyz.job.paladin.authorization.repository.RoleRepository;
 import com.xyz.job.paladin.security.validation.PasswordValidator;
+import com.xyz.job.paladin.verification.service.EmailVerificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -27,6 +28,7 @@ public class RegistrationService {
     private final AccountRepository accountRepository;
     private final RoleRepository roleRepository;
     private final AccountRoleRepository accountRoleRepository;
+    private final EmailVerificationService emailVerificationService;
 
     @Transactional
     public RegistrationResponse register(RegistrationRequest request) {
@@ -46,6 +48,8 @@ public class RegistrationService {
         Account account = Account.register(email, passwordHash);
 
         Account savedAccount = accountRepository.save(account);
+
+        String verificationToken = emailVerificationService.createVerificationToken(savedAccount.getId());
 
         AccountRole accountRole = new AccountRole(savedAccount, defaultRole);
 
