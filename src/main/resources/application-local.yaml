@@ -31,6 +31,8 @@ spring:
       com.xyz.paladin: DEBUG
 
 paladin:
+  cors:
+    allowed-origin: http://localhost:5173
   mail:
     from: no-reply@paladin.com
 

@@ -30,6 +30,8 @@ public class AuthorizationServerConfig {
                                 new LoginUrlAuthenticationEntryPoint("/login"),
                                 new MediaTypeRequestMatcher(MediaType.TEXT_HTML)));
 
+        http.cors(Customizer.withDefaults());
+
         return http.build();
     }
 
